@@ -1,8 +1,13 @@
 package tn.esprit.mayssemmannai4cce18.Web.Controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.ExampleObject;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.mayssemmannai4cce18.Domain.Agence;
 import tn.esprit.mayssemmannai4cce18.Services.Impls.AgenceServiceImpl;
@@ -16,8 +21,27 @@ import java.util.List;
 public class AgenceRestController {
     private final AgenceServiceImpl agenceService;
 
-    @Operation(summary = "Ajouter une agence", description = "Cette méthode permet d'ajouter une nouvelle agence.")
+    @Operation(
+            summary = "Ajouter une agence",
+            description = "Cette méthode permet d'ajouter une nouvelle agence.",
+            requestBody = @io.swagger.v3.oas.annotations.parameters.RequestBody(
+                    required = true,
+                    content = @Content(
+                            mediaType = "application/json",
+                            examples = @ExampleObject(value = "{\n"
+                                    + "  \"nom\": \"Agence Tunis Centre\",\n"
+                                    + "  \"ville\": \"Tunis\",\n"
+                                    + "  \"adresse\": \"Centre-ville\",\n"
+                                    + "  \"telephone\": \"71123456\"\n"
+                                    + "}"))),
+            responses = @ApiResponse(
+                    responseCode = "200",
+                    description = "Agence créée avec succès",
+                    content = @Content(
+                            mediaType = "application/json",
+                            schema = @Schema(implementation = Agence.class))))
     @PostMapping
+    @ResponseStatus(HttpStatus.OK)
     public Agence addAgence(@RequestBody Agence agence) {
         return agenceService.createAgence(agence);
     }

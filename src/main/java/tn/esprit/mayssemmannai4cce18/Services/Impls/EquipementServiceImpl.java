@@ -26,7 +26,12 @@ public class EquipementServiceImpl implements IEquipementService {
 
     @Override
     public Equipement updateEquipement(Equipement equipement) {
-        return equipementRepository.save(equipement);
+        Equipement existingEquipement = equipementRepository.findById(equipement.getIdEquipement())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Équipement introuvable : " + equipement.getIdEquipement()));
+
+        existingEquipement.setLibelle(equipement.getLibelle());
+        return equipementRepository.save(existingEquipement);
     }
 
     @Override

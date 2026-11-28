@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
 @Entity
 @Getter
@@ -34,8 +35,10 @@ public class Vehicule {
     private List<Maintenance> maintenances;
 
     @ManyToMany
+    @JoinTable(name = "vehicule_equipements")
     @JsonIgnore
-    private List<Equipement> equipements;
+    @Builder.Default
+    private List<Equipement> equipements = new ArrayList<>();
 
     @OneToMany(cascade = CascadeType.REMOVE, mappedBy = "vehicule", fetch = FetchType.EAGER)
     @JsonIgnore
