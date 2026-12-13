@@ -104,7 +104,7 @@ public class VehiculeService implements IVehiculeService {
     }
     @Override
     public Vehicule getVehiculeById(Long id) {
-        return vehiculeRepository.findById(id).orElse(null);
+        return getRequiredVehicule(id);
     }
     @Override
     public Vehicule updateVehicule(Vehicule vehicule) {
