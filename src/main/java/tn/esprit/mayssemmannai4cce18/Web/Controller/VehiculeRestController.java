@@ -5,8 +5,13 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.web.bind.annotation.*;
 import tn.esprit.mayssemmannai4cce18.Services.Impls.VehiculeService;
 import tn.esprit.mayssemmannai4cce18.Domain.Vehicule;
+import tn.esprit.mayssemmannai4cce18.Domain.CategorieVehicule;
 import lombok.RequiredArgsConstructor;
 import tn.esprit.mayssemmannai4cce18.Web.Dto.VehiculeDto;
+import tn.esprit.mayssemmannai4cce18.Web.Dto.VehiculeRequestDto;
+import tn.esprit.mayssemmannai4cce18.Web.Dto.VehiculeResponseDto;
+import jakarta.validation.Valid;
+import java.math.BigDecimal;
 
 import java.util.List;
 @Tag(name="Vehicules", description="Ressource Vehicules")
@@ -22,6 +27,11 @@ public class VehiculeRestController {
     @PostMapping
     public Vehicule addVehicule(@RequestBody Vehicule vehicule) {
         return vehiculeService.createVehicule(vehicule);
+    }
+
+    @PostMapping("/dto")
+    public VehiculeResponseDto addVehiculeWithDto(@Valid @RequestBody VehiculeRequestDto request) {
+        return vehiculeService.createVehicule(request);
     }
 
     @GetMapping("/{id}")
@@ -97,6 +107,54 @@ public class VehiculeRestController {
     @GetMapping("/{id}/dto")
     public VehiculeDto getVehiculeDtoById(@PathVariable Long id) {
         return vehiculeService.getVehiculeDtoById(id);
+    }
+
+    @GetMapping("/dto")
+    public List<VehiculeResponseDto> getAllVehiculesDto() {
+        return vehiculeService.getAllVehiculesDto();
+    }
+
+    @GetMapping("/by-client-email")
+    @Operation(summary = "Afficher les véhicules réservés par email client")
+    public List<VehiculeResponseDto> getVehiculesByClientEmail(
+            @RequestParam String email) {
+        return vehiculeService.getVehiculesByClientEmail(email);
+    }
+
+    @GetMapping("/by-client-email-exists")
+    @Operation(summary = "Véhicules réservés par email, écriture JPQL EXISTS")
+    public List<VehiculeResponseDto> getVehiculesByClientEmailUsingExists(
+            @RequestParam String email) {
+        return vehiculeService.getVehiculesByClientEmailUsingExists(email);
+    }
+
+    @GetMapping("/filter")
+    public List<Vehicule> getVehiculesByCategorieAndPriceBetween(
+            @RequestParam CategorieVehicule categorie,
+            @RequestParam BigDecimal minPrice,
+            @RequestParam BigDecimal maxPrice) {
+        return vehiculeService.getVehiculesByCategorieAndPriceBetween(categorie, minPrice, maxPrice);
+    }
+
+    @GetMapping("/by-categorie")
+    public List<Vehicule> getVehiculesByCategorie(
+            @RequestParam CategorieVehicule categorie) {
+        return vehiculeService.getVehiculesByCategorie(categorie);
+    }
+
+    @GetMapping("/by-categorie-agence")
+    public List<Vehicule> getVehiculesByCategorieAndAgenceNom(
+            @RequestParam CategorieVehicule categorie,
+            @RequestParam String nomAgence) {
+        return vehiculeService.getVehiculesByCategorieAndAgenceNom(categorie, nomAgence);
+    }
+
+    @GetMapping("/by-categorie-agence-path")
+    @Operation(summary = "Véhicules par catégorie et agence, navigation JPQL")
+    public List<Vehicule> getVehiculesByCategorieAndAgenceNomUsingPath(
+            @RequestParam CategorieVehicule categorie,
+            @RequestParam String nomAgence) {
+        return vehiculeService.getVehiculesByCategorieAndAgenceNomUsingPath(categorie, nomAgence);
     }
 
 

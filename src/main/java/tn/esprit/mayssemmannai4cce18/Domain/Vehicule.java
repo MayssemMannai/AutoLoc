@@ -15,7 +15,9 @@ import java.util.List;
 public class Vehicule {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @JsonProperty(access = JsonProperty.Access.READ_ONLY)
+    // L'identifiant doit aussi être désérialisable lorsqu'un véhicule
+    // existant est référencé dans une réservation.
+    @JsonProperty(access = JsonProperty.Access.READ_WRITE)
     private Long idVehicule;
     private String immatriculation;
     private String marque;

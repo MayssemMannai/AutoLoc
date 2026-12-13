@@ -5,12 +5,21 @@ import tn.esprit.mayssemmannai4cce18.Domain.CategorieVehicule;
 import java.math.BigDecimal;
 
 public class VehiculeDto {
+    private Long id;
     private String immatriculation;
     private String marque;
     private String modele;
     private CategorieVehicule categorie;
     private BigDecimal tarifJournalier;
     private String nomAgence;
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
 
     public String getImmatriculation() {
         return immatriculation;

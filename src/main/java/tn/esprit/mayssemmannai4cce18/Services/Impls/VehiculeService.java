@@ -1,22 +1,29 @@
 package tn.esprit.mayssemmannai4cce18.Services.Impls;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.mayssemmannai4cce18.Domain.Equipement;
 import tn.esprit.mayssemmannai4cce18.Domain.Agence;
 import tn.esprit.mayssemmannai4cce18.Domain.Vehicule;
+import tn.esprit.mayssemmannai4cce18.Domain.CategorieVehicule;
 import tn.esprit.mayssemmannai4cce18.Repositories.IAgenceRepository;
 import tn.esprit.mayssemmannai4cce18.Repositories.IEquipementRepository;
 import tn.esprit.mayssemmannai4cce18.Repositories.IVehiculeRepository;
 import tn.esprit.mayssemmannai4cce18.Services.IVehiculeService;
 import tn.esprit.mayssemmannai4cce18.Web.Dto.VehiculeDto;
+import tn.esprit.mayssemmannai4cce18.Web.Dto.VehiculeRequestDto;
+import tn.esprit.mayssemmannai4cce18.Web.Dto.VehiculeResponseDto;
+import tn.esprit.mayssemmannai4cce18.Web.Mapper.VehiculeMapper;
 
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+@Slf4j
 @RequiredArgsConstructor
 @Service
 public class VehiculeService implements IVehiculeService {
@@ -24,12 +31,72 @@ public class VehiculeService implements IVehiculeService {
     private final IVehiculeRepository vehiculeRepository;
     private final IAgenceRepository agenceRepository;
     private final IEquipementRepository equipementRepository;
+    private final VehiculeMapper vehiculeMapper;
+
+    @Override
+    public VehiculeResponseDto createVehicule(VehiculeRequestDto request) {
+        Vehicule saved = vehiculeRepository.save(vehiculeMapper.toEntity(request));
+        return vehiculeMapper.toResponse(saved);
+    }
+
+    @Override
+    public List<VehiculeResponseDto> getAllVehiculesDto() {
+        return vehiculeRepository.findAll().stream()
+                .map(vehiculeMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<VehiculeResponseDto> getVehiculesByClientEmail(String email) {
+        return vehiculeRepository.findVehiculesByClientEmail(email).stream()
+                .map(vehiculeMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<VehiculeResponseDto> getVehiculesByClientEmailUsingExists(String email) {
+        return vehiculeRepository.findVehiculesByClientEmailUsingExists(email).stream()
+                .map(vehiculeMapper::toResponse)
+                .toList();
+    }
+
+    @Override
+    public List<Vehicule> getVehiculesByCategorieAndPriceBetween(
+            CategorieVehicule categorie,
+            java.math.BigDecimal minPrice,
+            java.math.BigDecimal maxPrice) {
+        if (minPrice.compareTo(maxPrice) > 0) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Le montant minimal doit être inférieur ou égal au montant maximal"
+            );
+        }
+        return vehiculeRepository.findByCategorieAndTarifJournalierBetween(categorie, minPrice, maxPrice);
+    }
+
+    @Override
+    public List<Vehicule> getVehiculesByCategorie(CategorieVehicule categorie) {
+        return vehiculeRepository.findByCategorie(categorie);
+    }
+
+    @Override
+    public List<Vehicule> getVehiculesByCategorieAndAgenceNom(
+            CategorieVehicule categorie,
+            String nomAgence) {
+        return vehiculeRepository.findByCategorieAndAgenceNom(categorie, nomAgence);
+    }
+
+    @Override
+    public List<Vehicule> getVehiculesByCategorieAndAgenceNomUsingPath(
+            CategorieVehicule categorie, String nomAgence) {
+        return vehiculeRepository.findByCategorieAndAgenceNomUsingPath(categorie, nomAgence);
+    }
 
     @Override
     public Vehicule createVehicule(Vehicule vehicule) {
         return vehiculeRepository.save(vehicule);
     }
-
+    //lehnaaaaaaaa
     @Override
     public VehiculeDto getVehiculeDtoById(Long id) {
         Vehicule vehicule = vehiculeRepository.findById(id).orElse(null);
@@ -101,10 +168,6 @@ public class VehiculeService implements IVehiculeService {
             vehicule.setAgence(agence);
         }
         return vehiculeRepository.save(vehicule);
-
-
-
-
     }
 
     @Override
@@ -119,20 +182,10 @@ public class VehiculeService implements IVehiculeService {
         vehicule.setEquipements(new ArrayList<>(List.of(equipement)));
         return vehiculeRepository.save(vehicule);
     }
-
+  //zedetha wa7adha exemple reponse najem n7oth fi methode get id vehicule lfou9
     @Override
     public VehiculeDto toDto(Vehicule vehicule) {
-        if (vehicule == null) {
-            return null;
-        }
-        VehiculeDto vehiculeDto = new VehiculeDto();
-        vehiculeDto.setImmatriculation(vehicule.getImmatriculation());
-        vehiculeDto.setMarque(vehicule.getMarque());
-        vehiculeDto.setModele(vehicule.getModele());
-        vehiculeDto.setCategorie(vehicule.getCategorie());
-        vehiculeDto.setTarifJournalier(vehicule.getTarifJournalier());
-        vehiculeDto.setNomAgence(vehicule.getAgence() == null ? null : vehicule.getAgence().getNom());
-        return vehiculeDto;
+        return vehiculeMapper.toDto(vehicule);
     }
 
     private Vehicule getRequiredVehicule(Long id) {
@@ -140,5 +193,13 @@ public class VehiculeService implements IVehiculeService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Véhicule introuvable : " + id));
     }
 
-
+    @Scheduled(cron ="*/15 * * * * ?")
+    @Override
+    public void alert() {
+      log.info("alert");
+    }
 }
+
+
+
+
